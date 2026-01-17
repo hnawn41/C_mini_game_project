@@ -193,7 +193,7 @@ void showQueue(const char* name, Queue* q) {
 
 void showList(const char* name, Player* list) {
     printf("\n%s:\n", name);
-    if (!list) {
+    if (list == NULL) {
         printf("  [empty]\n");
         return;
     }
@@ -249,8 +249,8 @@ Player* playRound(Player* p1, Player* p2,
 
     if (s1 == s2) {
         printf("Result: DRAW\n");
-        if (!p1->inFinalList) enqueue(F, p1);
-        if (!p2->inFinalList) enqueue(F, p2);
+        if (p1->inFinalList == 0) enqueue(F, p1);
+        if (p2->inFinalList == 0) enqueue(F, p2);
         showState(F, F1, F3);
         return NULL;
     }
@@ -283,10 +283,10 @@ Player* playRound(Player* p1, Player* p2,
     } else {
         if (lose->losses >= 2)
             insertLP(lose);
-        else if (!lose->inFinalList)
+        else if (lose->inFinalList == 0)
             enqueue(F3, lose);
 
-        if (!win->inFinalList) enqueue(F1, win);
+        if (win->inFinalList == 0) enqueue(F1, win);
 
         if (win->consecutiveWins >= 2)
             insertLG(win);
@@ -309,23 +309,22 @@ void runGame(Queue* F, Queue* F1, Queue* F3) {
 
     /* Part 1 */
     for (int i = 0; i < 3 * n && F->size + F1->size + F3->size >= 2; i++) {
-        if (!winner)
+        if (winner == NULL)
             winner = selectPlayer(F1, F, F3);
 
         Player* c = selectOpponent(F1, F, F3, winner);
-        if (!c) break;
+        if (c == NULL) break;
 
         winner = playRound(winner, c, F, F1, F3, 1, roundNumber++);
     }
 
     /* Part 2 */
     for (int i = 0; i < 2 * n && F->size + F1->size + F3->size >= 2; i++) {
-        if (!winner)
+        if (winner == NULL)
             winner = selectPlayer(F1, F, F3);
 
         Player* c = selectOpponent(F1, F, F3, winner);
-        if (!c) break;
-
+        if (c == NULL) break;
         winner = playRound(winner, c, F, F1, F3, 2, roundNumber++);
     }
 
